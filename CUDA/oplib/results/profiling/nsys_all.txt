@@ -1,0 +1,134 @@
+==============================================================================
+ Device            : NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 24 SMs)
+ Clock             : SM 1890 MHz | Mem 8001 MHz x 128-bit
+ L2 / Smem / Regs  : 32.0 MB | 100 KB/SM | 65536 regs/SM
+ Theoretical peak  : 256.0 GB/s | FP32 11.61 | TF32 46.45 | FP16 92.90 TFLOP/s
+==============================================================================
+ Config: warmup=3  iters=15  suites=reduce,gemm,softmax,online_softmax,flash_attention
+OP       VERSION                              DTYPE  SHAPE            TIME(ms)  nofl(ms) BW GB/s   %BWacv TFLOP/s %FLOPpk maxRelErr  PASS
+----------------------------------------------------------------------------------------------------------------------------------------------------
+Reduce   V0 naive interleaved 2-pass          fp32   4096              0.05738   0.02346       0.3    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   4096              0.07578   0.04515       0.2    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   4096              0.07187   0.04938       0.2    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   4096              0.05904   0.03222       0.3    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   4096              0.06237   0.02765       0.3    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   4096              0.05501   0.05344       0.3    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   4096              0.07888   0.04931       0.2    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   4096              0.06992   0.04150       0.1    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   4093              0.04742   0.02816       0.3    0.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   1048576           0.10742   0.07373      39.0   16.8%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   1048576           0.06282   0.03632      66.8   28.8%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   1048576           0.06016   0.04381      69.7   30.1%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   1048576           0.06189   0.02346      67.8   29.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   1048576           0.07251   0.03613      57.8   24.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   1048576           0.07901   0.02995      53.1   22.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   1048576           0.08122   0.04611      51.6   22.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   1048576           0.04707   0.02976      44.6   19.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   1048573           0.05549   0.04125      75.6   32.6%     0.00    0.0%  0.00e+00  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   16777216          1.21200   1.56310      55.4   23.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   16777216          0.37603   0.28886     178.5   76.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   16777216          0.39181   0.30342     171.3   73.8%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   16777216          0.38371   0.29504     174.9   75.4%     0.00    0.0%  0.00e+00  FAIL
+Reduce   V4 float4 vectorized grid-stride     fp32   16777216          0.38118   0.29520     176.1   75.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   16777216          0.41734   0.33005     160.8   69.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   16777216          0.42838   0.32659     156.7   67.5%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   16777216          0.20419   0.04797     164.3   70.8%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   16777213          0.37494   0.28598     179.0   77.1%     0.00    0.0%  0.00e+00  PASS
+
+GEMM     V0 naive global-memory               fp32   1024x1024x1024    4.46163   0.00000       2.8    1.2%     0.48    4.1%  1.79e-06  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   1024x1024x1024    0.99510   0.00000      12.6    5.5%     2.16   18.6%  1.79e-06  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   1024x1024x1024    0.60243   0.00000      20.9    9.0%     3.56   30.7%  1.79e-06  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   1024x1024x1024    0.50816   0.00000      24.8   10.7%     4.23   36.4%  1.79e-06  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   1024x1024x1024    0.58282   0.00000      21.6    9.3%     3.68    7.9%  7.38e-03  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   1024x1024x1024    0.53360   0.00000      23.6   10.2%     4.02    8.7%  7.38e-03  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   1024x1024x1024    0.25286   0.00000      49.8   21.4%     8.49    9.1%  7.38e-03  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   1024x1024x1024    0.32326   0.00000      38.9   16.8%     6.64   57.2%  7.38e-03  PASS
+
+Softmax  V0 naive (3-pass; 1 thread/row)      fp32   8192x1024         1.11741   0.00000      60.1   25.9%     0.00    0.0%  2.26e-06  PASS
+Softmax  V1 block/row + smem reduce           fp32   8192x1024         0.31187   0.00000     215.2   92.8%     0.00    0.0%  7.05e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   8192x1024         0.30957   0.00000     216.8   93.4%     0.00    0.0%  7.12e-07  PASS
+Softmax  V3 +register-resident (1 read)       fp32   8192x1024         0.30906   0.00000     217.1   93.6%     0.00    0.0%  7.12e-07  PASS
+
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x64           0.06582   0.00000      63.7   27.5%     0.00    0.0%  1.29e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x64           0.02051   0.00000     204.5   88.1%     0.00    0.0%  1.08e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x128          0.12086   0.00000      69.4   29.9%     0.00    0.0%  1.61e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x128          0.06310   0.00000     132.9   57.3%     0.00    0.0%  1.11e-06  PASS
+
+FlashAttention V0 naive materialized S/P [full]     fp32   512x512x64        0.36195   0.00000      10.1    4.4%     0.19    1.6%  1.03e-01  PASS
+FlashAttention V1 flash tiled 16x64 [full]          fp32   512x512x64        0.30429   0.00000       1.7    0.7%     0.22    1.9%  1.03e-01  PASS
+FlashAttention V2 flash tiled 32x64 [full]          fp32   512x512x64        0.51946   0.00000       1.0    0.4%     0.13    1.1%  4.27e-02  PASS
+FlashAttention V3 flash tiled 64x64 [full]          fp32   512x512x64        1.02179   0.00000       0.5    0.2%     0.07    0.6%  4.27e-02  PASS
+FlashAttention V4 flash tiled 16x128 [full]         fp32   512x512x64        0.54150   0.00000       1.0    0.4%     0.12    1.1%  4.27e-02  PASS
+
+================ SUMMARY: 47 PASS / 1 FAIL / 48 total ================
+ FAILED CASES:
+   - Reduce | V3 shuffle + load-unroll(4) ILP | fp32 | 16777216
+
+[CSV] 48 records -> results/opbench_results.csv
+Generating '/tmp/nsys-report-08b2.qdstrm'
+[1/8] [0%                          ] nsys_all.nsys-rep[1/8] [0%                          ] nsys_all.nsys-rep[1/8] [12%                         ] nsys_all.nsys-rep[1/8] [13%                         ] nsys_all.nsys-rep[1/8] [14%                         ] nsys_all.nsys-rep[1/8] [=17%                        ] nsys_all.nsys-rep[1/8] [==20%                       ] nsys_all.nsys-rep[1/8] [===23%                      ] nsys_all.nsys-rep[1/8] [====25%                     ] nsys_all.nsys-rep[1/8] [==========48%               ] nsys_all.nsys-rep[1/8] [==============64%           ] nsys_all.nsys-rep[1/8] [====================85%     ] nsys_all.nsys-rep[1/8] [========================100%] nsys_all.nsys-rep[1/8] [========================100%] nsys_all.nsys-rep
+[2/8] [0%                          ] nsys_all.sqlite[2/8] [1%                          ] nsys_all.sqlite[2/8] [2%                          ] nsys_all.sqlite[2/8] [3%                          ] nsys_all.sqlite[2/8] [4%                          ] nsys_all.sqlite[2/8] [5%                          ] nsys_all.sqlite[2/8] [6%                          ] nsys_all.sqlite[2/8] [7%                          ] nsys_all.sqlite[2/8] [8%                          ] nsys_all.sqlite[2/8] [9%                          ] nsys_all.sqlite[2/8] [10%                         ] nsys_all.sqlite[2/8] [11%                         ] nsys_all.sqlite[2/8] [12%                         ] nsys_all.sqlite[2/8] [13%                         ] nsys_all.sqlite[2/8] [14%                         ] nsys_all.sqlite[2/8] [=15%                        ] nsys_all.sqlite[2/8] [=16%                        ] nsys_all.sqlite[2/8] [=17%                        ] nsys_all.sqlite[2/8] [==18%                       ] nsys_all.sqlite[2/8] [==19%                       ] nsys_all.sqlite[2/8] [==20%                       ] nsys_all.sqlite[2/8] [==21%                       ] nsys_all.sqlite[2/8] [===22%                      ] nsys_all.sqlite[2/8] [===23%                      ] nsys_all.sqlite[2/8] [===24%                      ] nsys_all.sqlite[2/8] [====25%                     ] nsys_all.sqlite[2/8] [====26%                     ] nsys_all.sqlite[2/8] [====27%                     ] nsys_all.sqlite[2/8] [====28%                     ] nsys_all.sqlite[2/8] [=====29%                    ] nsys_all.sqlite[2/8] [=====30%                    ] nsys_all.sqlite[2/8] [=====31%                    ] nsys_all.sqlite[2/8] [=====32%                    ] nsys_all.sqlite[2/8] [======33%                   ] nsys_all.sqlite[2/8] [======34%                   ] nsys_all.sqlite[2/8] [======35%                   ] nsys_all.sqlite[2/8] [=======36%                  ] nsys_all.sqlite[2/8] [=======37%                  ] nsys_all.sqlite[2/8] [=======38%                  ] nsys_all.sqlite[2/8] [=======39%                  ] nsys_all.sqlite[2/8] [========40%                 ] nsys_all.sqlite[2/8] [========41%                 ] nsys_all.sqlite[2/8] [========42%                 ] nsys_all.sqlite[2/8] [=========43%                ] nsys_all.sqlite[2/8] [=========44%                ] nsys_all.sqlite[2/8] [=========45%                ] nsys_all.sqlite[2/8] [=========46%                ] nsys_all.sqlite[2/8] [==========47%               ] nsys_all.sqlite[2/8] [==========48%               ] nsys_all.sqlite[2/8] [==========49%               ] nsys_all.sqlite[2/8] [===========50%              ] nsys_all.sqlite[2/8] [===========51%              ] nsys_all.sqlite[2/8] [===========52%              ] nsys_all.sqlite[2/8] [===========53%              ] nsys_all.sqlite[2/8] [============54%             ] nsys_all.sqlite[2/8] [============55%             ] nsys_all.sqlite[2/8] [============56%             ] nsys_all.sqlite[2/8] [============57%             ] nsys_all.sqlite[2/8] [=============58%            ] nsys_all.sqlite[2/8] [=============59%            ] nsys_all.sqlite[2/8] [=============60%            ] nsys_all.sqlite[2/8] [==============61%           ] nsys_all.sqlite[2/8] [==============62%           ] nsys_all.sqlite[2/8] [==============63%           ] nsys_all.sqlite[2/8] [==============64%           ] nsys_all.sqlite[2/8] [===============65%          ] nsys_all.sqlite[2/8] [===============66%          ] nsys_all.sqlite[2/8] [===============67%          ] nsys_all.sqlite[2/8] [================68%         ] nsys_all.sqlite[2/8] [================69%         ] nsys_all.sqlite[2/8] [================70%         ] nsys_all.sqlite[2/8] [================71%         ] nsys_all.sqlite[2/8] [=================72%        ] nsys_all.sqlite[2/8] [=================73%        ] nsys_all.sqlite[2/8] [=================74%        ] nsys_all.sqlite[2/8] [==================75%       ] nsys_all.sqlite[2/8] [==================76%       ] nsys_all.sqlite[2/8] [==================77%       ] nsys_all.sqlite[2/8] [==================78%       ] nsys_all.sqlite[2/8] [===================79%      ] nsys_all.sqlite[2/8] [===================80%      ] nsys_all.sqlite[2/8] [===================81%      ] nsys_all.sqlite[2/8] [===================82%      ] nsys_all.sqlite[2/8] [====================83%     ] nsys_all.sqlite[2/8] [====================84%     ] nsys_all.sqlite[2/8] [====================85%     ] nsys_all.sqlite[2/8] [=====================86%    ] nsys_all.sqlite[2/8] [=====================87%    ] nsys_all.sqlite[2/8] [=====================88%    ] nsys_all.sqlite[2/8] [=====================89%    ] nsys_all.sqlite[2/8] [======================90%   ] nsys_all.sqlite[2/8] [======================91%   ] nsys_all.sqlite[2/8] [======================92%   ] nsys_all.sqlite[2/8] [=======================93%  ] nsys_all.sqlite[2/8] [=======================94%  ] nsys_all.sqlite[2/8] [=======================95%  ] nsys_all.sqlite[2/8] [=======================96%  ] nsys_all.sqlite[2/8] [========================97% ] nsys_all.sqlite[2/8] [========================98% ] nsys_all.sqlite[2/8] [========================99% ] nsys_all.sqlite[2/8] [========================100%] nsys_all.sqlite[2/8] [========================100%] nsys_all.sqlite
+SKIPPED: /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)    Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  -----------  --------  ---------  -----------  ----------------------
+     96.5      18447795911        189  97607385.8  100240760.0      3497  100705652   14254232.8  poll                  
+      3.0        569830404      16781     33956.9       8657.0      1022   38878263     435285.7  ioctl                 
+      0.5         96348628          4  24087157.0   18718607.0    415175   58496239   28573628.0  fread                 
+      0.0          2512419         48     52342.1      48779.5     38174      82420       9954.1  fflush                
+      0.0          2221618         30     74053.9      10861.0      2305     927829     205076.4  fopen                 
+      0.0          1891737          4    472934.3     215324.5    122768    1338320     580136.4  sem_timedwait         
+      0.0          1465372          4    366343.0     330160.5    202693     602358     169076.5  pthread_create        
+      0.0          1298762          5    259752.4      33264.0      7875    1146648     497184.2  open                  
+      0.0          1133995          1   1133995.0    1133995.0   1133995    1133995          0.0  pthread_join          
+      0.0           852844         22     38765.6      28409.5      6793     151614      32270.1  mmap                  
+      0.0           495929         14     35423.5       3206.0      1984     274703      72315.2  fclose                
+      0.0           351942          5     70388.4      34948.0      1703     191922      83802.1  write                 
+      0.0           181773          1    181773.0     181773.0    181773     181773          0.0  pthread_cond_wait     
+      0.0           138257         34      4066.4         60.0        60     136044      23319.9  fgets                 
+      0.0            44136          4     11034.0       3341.5       652      36801      17225.1  pthread_cond_broadcast
+      0.0            29317          4      7329.3       7635.0      3347      10700       3151.3  pipe2                 
+      0.0            17446         64       272.6        265.0        50        741         90.9  pthread_mutex_trylock 
+      0.0            15088          9      1676.4       1493.0       480       3256       1042.3  fcntl                 
+      0.0            12404          5      2480.8       2455.0      2054       3056        400.5  read                  
+      0.0             9539        149        64.0         60.0        50        621         52.5  putc                  
+      0.0             6794          2      3397.0       3397.0      2796       3998        849.9  fwrite                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)                      Name                     
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ---------------------------------------------
+     30.0        876377816       3350    261605.3     42382.0       841    7419772     676705.7  cudaEventSynchronize                         
+     29.8        870128227       2135    407554.2    340861.0      1303   17970339     583412.9  cudaDeviceSynchronize                        
+     15.2        442444588        114   3881092.9     16787.0      2274  394730640   36935040.7  cudaMalloc                                   
+     10.0        292385134       8209     35617.6     22023.0      7494    2333283      51370.5  cudaLaunchKernel                             
+      5.8        170331029       6746     25249.2     15074.0      1183    1447661      35867.6  cudaEventRecord                              
+      3.4         99131939         74   1339620.8    457261.5     90886   16197592    2474088.0  cudaMemcpy                                   
+      3.2         92149587          4  230SKIPPED: /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.sqlite does not contain CUDA kernel data.
+SKIPPED: /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.sqlite does not contain GPU memory data.
+SKIPPED: /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.sqlite does not contain GPU memory data.
+37396.8  29364741.5    809164   32610940   14946241.1  cuLibraryLoadData                            
+      1.0         27783118        112    248063.6     12835.0      2756    2438417     441112.8  cudaFree                                     
+      0.6         18665697        694     26895.8     17859.5      6583     892601      48073.2  cudaMemsetAsync                              
+      0.5         15893874         94    169083.8      3848.0       652   13439829    1398280.1  cudaOccupancyMaxActiveBlocksPerMultiprocessor
+      0.2          6418169          4   1604542.3      1908.5      1764    6412588    3205363.8  cuLibraryGetKernel                           
+      0.1          2867543         34     84339.5     47527.5      9929     980225     164215.7  cudaMemset                                   
+      0.0          1401386         18     77854.8      1032.0       280    1368243     322051.5  cudaEventCreateWithFlags                     
+      0.0          1181193        150      7874.6      4383.5       621      94943      12264.7  cudaEventCreate                              
+      0.0           540649        150      3604.3      1938.5       371      31320       4304.3  cudaEventDestroy                             
+      0.0           448666        810       553.9       431.0       100      56379       1995.7  cuGetProcAddress_v2                          
+      0.0           167871        230       729.9       491.0       220       6483        765.6  cudaStreamGetCaptureInfo_v2_v11030           
+      0.0            17393          1     17393.0     17393.0     17393      17393          0.0  cudaGetDeviceProperties_v2_v12000            
+      0.0            14810          3      4936.7      3878.0      1954       8978       3629.7  cuInit                                       
+      0.0            11312          1     11312.0     11312.0     11312      11312          0.0  cudaEventQuery                               
+      0.0            10602          3      3534.0       431.0       211       9960       5566.2  cuModuleGetLoadingMode                       
+      0.0             2345          2      1172.5      1172.5       511       1834        935.5  cudaGetDriverEntryPoint_v11030               
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+Generated:
+    /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.nsys-rep
+    /home/chzhanyeb/AiInfra/CUDA/oplib/results/profiling/nsys_all.sqlite

@@ -1,0 +1,171 @@
+==============================================================================
+ Device            : NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 24 SMs)
+ Clock             : SM 1890 MHz | Mem 8001 MHz x 128-bit
+ L2 / Smem / Regs  : 32.0 MB | 100 KB/SM | 65536 regs/SM
+ Theoretical peak  : 256.0 GB/s | FP32 11.61 | TF32 46.45 | FP16 92.90 TFLOP/s
+==============================================================================
+ Config: warmup=10  iters=50  suites=reduce,gemm,softmax,online_softmax,flash_attention
+OP       VERSION                              DTYPE  SHAPE            TIME(ms)  nofl(ms) BW GB/s   %BWacv TFLOP/s %FLOPpk maxRelErr  PASS
+----------------------------------------------------------------------------------------------------------------------------------------------------
+Reduce   V0 naive interleaved 2-pass          fp32   256               0.02867   0.01946       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   256               0.03072   0.01741       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   256               0.02970   0.03277       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   256               0.03174   0.01741       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   256               0.02867   0.02464       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   256               0.02970   0.02246       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V6 last-block fused reduce           fp32   256               0.02458   0.02150       0.0    0.0%     0.00    0.0%  2.21e-08  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   256               0.02560   0.01837       0.0    0.0%     0.00    0.0%  5.89e-08  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   253               0.02765   0.01843       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   4096              0.02890   0.01843       0.6    0.2%     0.00    0.0%  1.24e-07  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   4096              0.02851   0.02662       0.6    0.2%     0.00    0.0%  4.14e-08  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   4096              0.02867   0.02765       0.6    0.2%     0.00    0.0%  1.24e-07  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   4096              0.03069   0.02874       0.5    0.2%     0.00    0.0%  4.14e-08  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   4096              0.02867   0.01946       0.6    0.2%     0.00    0.0%  1.24e-07  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   4096              0.02970   0.02662       0.6    0.2%     0.00    0.0%  4.14e-08  PASS
+Reduce   V6 last-block fused reduce           fp32   4096              0.03098   0.02352       0.5    0.2%     0.00    0.0%  1.24e-07  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   4096              0.03072   0.01658       0.3    0.1%     0.00    0.0%  7.76e-09  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   4093              0.03277   0.03072       0.5    0.2%     0.00    0.0%  6.56e-08  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   65536             0.02765   0.02560       9.5    4.1%     0.00    0.0%  2.92e-07  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   65536             0.02662   0.02662       9.8    4.2%     0.00    0.0%  1.95e-07  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   65536             0.02848   0.02662       9.2    4.0%     0.00    0.0%  9.75e-08  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   65536             0.02867   0.02131       9.1    3.9%     0.00    0.0%  1.95e-07  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   65536             0.02662   0.02253       9.8    4.2%     0.00    0.0%  9.75e-08  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   65536             0.02970   0.01946       8.8    3.8%     0.00    0.0%  3.90e-07  PASS
+Reduce   V6 last-block fused reduce           fp32   65536             0.02560   0.02048      10.2    4.4%     0.00    0.0%  9.75e-08  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   65536             0.02560   0.02253       5.1    2.2%     0.00    0.0%  1.98e-08  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   65533             0.02458   0.03686      10.7    4.6%     0.00    0.0%  1.65e-07  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   1048576           0.07373   0.06861      56.9   24.5%     0.00    0.0%  2.46e-06  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   1048576           0.04710   0.01942      89.0   38.4%     0.00    0.0%  8.69e-07  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   1048576           0.04915   0.02048      85.3   36.8%     0.00    0.0%  5.07e-07  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   1048576           0.04403   0.03891      95.3   41.1%     0.00    0.0%  7.24e-07  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   1048576           0.04176   0.02144     100.4   43.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   1048576           0.04915   0.02054      85.3   36.8%     0.00    0.0%  7.24e-08  PASS
+Reduce   V6 last-block fused reduce           fp32   1048576           0.05222   0.02048      80.3   34.6%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   1048576           0.03994   0.02349      52.5   22.6%     0.00    0.0%  2.33e-07  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   1048573           0.04506   0.02269      93.1   40.1%     0.00    0.0%  1.69e-07  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   4194304           0.23450   0.23040      71.5   30.8%     0.00    0.0%  1.42e-06  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   4194304           0.11059   0.03462     151.7   65.4%     0.00    0.0%  3.38e-07  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   4194304           0.11242   0.03072     149.2   64.3%     0.00    0.0%  6.77e-08  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   4194304           0.11146   0.10138     150.5   64.9%     0.00    0.0%  6.77e-08  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   4194304           0.11133   0.02662     150.7   65.0%     0.00    0.0%  2.03e-07  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   4194304           0.11571   0.02662     145.0   62.5%     0.00    0.0%  2.10e-06  PASS
+Reduce   V6 last-block fused reduce           fp32   4194304           0.11674   0.02970     143.7   61.9%     0.00    0.0%  2.03e-07  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   4194304           0.06349   0.02662     132.1   57.0%     0.00    0.0%  3.14e-09  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   4194301           0.10752   0.05741     156.0   67.3%     0.00    0.0%  2.34e-07  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   16777216          0.89498   0.89293      75.0   32.3%     0.00    0.0%  5.20e-05  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   16777216          0.37581   0.28877     178.6   77.0%     0.00    0.0%  9.42e-08  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   16777216          0.38298   0.29798     175.2   75.5%     0.00    0.0%  1.88e-06  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   16777216          0.39421   0.33587     170.2   73.4%     0.00    0.0%  4.71e-07  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   16777216          0.37376   0.28877     179.6   77.4%     0.00    0.0%  1.79e-06  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   16777216          0.37990   0.29184     176.6   76.1%     0.00    0.0%  3.58e-06  PASS
+Reduce   V6 last-block fused reduce           fp32   16777216          0.38195   0.28672     175.7   75.7%     0.00    0.0%  1.79e-06  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   16777216          0.20173   0.03994     166.3   71.7%     0.00    0.0%  2.00e-08  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   16777213          0.37171   0.28672     180.5   77.8%     0.00    0.0%  1.89e-06  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   67108864          3.52765   3.69971      76.1   32.8%     0.00    0.0%  3.56e-05  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   67108864          1.19706   1.10592     224.2   96.7%     0.00    0.0%  1.33e-06  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   67108864          1.21958   1.12435     220.1   94.9%     0.00    0.0%  3.26e-06  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   67108864          1.31482   1.32506     204.2   88.0%     0.00    0.0%  2.96e-07  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   67108864          1.18570   1.09363     226.4   97.6%     0.00    0.0%  1.85e-06  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   67108864          1.18752   1.10899     226.0   97.4%     0.00    0.0%  3.26e-06  PASS
+Reduce   V6 last-block fused reduce           fp32   67108864          1.19811   1.12026     224.0   96.6%     0.00    0.0%  1.85e-06  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   67108864          0.64717   0.55501     207.4   89.4%     0.00    0.0%  8.34e-08  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   67108861          1.18784   1.09875     226.0   97.4%     0.00    0.0%  1.87e-06  PASS
+
+GEMM     V0 naive global-memory               fp32   256x256x256       0.04608   0.00000      17.1    7.4%     0.73    6.3%  9.09e-07  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   256x256x256       0.01946   0.00000      40.4   17.4%     1.72   14.9%  9.09e-07  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   256x256x256       0.02867   0.00000      27.4   11.8%     1.17   10.1%  9.09e-07  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   256x256x256       0.02458   0.00000      32.0   13.8%     1.37   11.8%  9.09e-07  PASS
+GEMM     V4b +cp.async (128x128x16,8x8)       fp32   256x256x256       0.04608   0.00000      17.1    7.4%     0.73    6.3%  9.09e-07  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   256x256x256       0.02150   0.00000      36.6   15.8%     1.56    3.4%  1.44e-03  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   256x256x256       0.02544   0.00000      30.9   13.3%     1.32    2.8%  1.44e-03  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   256x256x256       0.01843   0.00000      42.7   18.4%     1.82    2.0%  1.44e-03  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   256x256x256       0.01843   0.00000      42.7   18.4%     1.82   15.7%  1.44e-03  PASS
+GEMM     V0 naive global-memory               fp32   512x512x512       0.33994   0.00000       9.3    4.0%     0.79    6.8%  1.62e-06  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   512x512x512       0.08397   0.00000      37.5   16.1%     3.20   27.5%  1.62e-06  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   512x512x512       0.07782   0.00000      40.4   17.4%     3.45   29.7%  1.62e-06  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   512x512x512       0.05917   0.00000      53.2   22.9%     4.54   39.1%  1.62e-06  PASS
+GEMM     V4b +cp.async (128x128x16,8x8)       fp32   512x512x512       0.08288   0.00000      38.0   16.4%     3.24   27.9%  1.62e-06  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   512x512x512       0.06349   0.00000      49.5   21.4%     4.23    9.1%  7.85e-04  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   512x512x512       0.07066   0.00000      44.5   19.2%     3.80    8.2%  7.85e-04  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   512x512x512       0.04096   0.00000      76.8   33.1%     6.55    7.1%  7.86e-04  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   512x512x512       0.05632   0.00000      55.9   24.1%     4.77   41.0%  7.86e-04  PASS
+GEMM     V0 naive global-memory               fp32   1024x1024x1024    2.78733   0.00000       4.5    1.9%     0.77    6.6%  1.79e-06  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   1024x1024x1024    0.59795   0.00000      21.0    9.1%     3.59   30.9%  1.79e-06  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   1024x1024x1024    0.42394   0.00000      29.7   12.8%     5.07   43.6%  1.79e-06  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   1024x1024x1024    0.34918   0.00000      36.0   15.5%     6.15   53.0%  1.79e-06  PASS
+GEMM     V4b +cp.async (128x128x16,8x8)       fp32   1024x1024x1024    0.35021   0.00000      35.9   15.5%     6.13   52.8%  1.79e-06  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   1024x1024x1024    0.39526   0.00000      31.8   13.7%     5.43   11.7%  7.38e-03  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   1024x1024x1024    0.40960   0.00000      30.7   13.2%     5.24   11.3%  7.38e-03  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   1024x1024x1024    0.20992   0.00000      59.9   25.8%    10.23   11.0%  7.38e-03  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   1024x1024x1024    0.29869   0.00000      42.1   18.2%     7.19   61.9%  7.38e-03  PASS
+GEMM     V0 naive global-memory               fp32   2048x2048x2048   27.37562   0.00000       1.8    0.8%     0.63    5.4%  3.53e-06  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   2048x2048x2048    5.55622   0.00000       9.1    3.9%     3.09   26.6%  3.53e-06  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   2048x2048x2048    3.40685   0.00000      14.8    6.4%     5.04   43.4%  3.53e-06  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   2048x2048x2048    2.88256   0.00000      17.5    7.5%     5.96   51.3%  3.53e-06  PASS
+GEMM     V4b +cp.async (128x128x16,8x8)       fp32   2048x2048x2048    2.54157   0.00000      19.8    8.5%     6.76   58.2%  3.53e-06  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   2048x2048x2048    3.00749   0.00000      16.7    7.2%     5.71   12.3%  4.63e-03  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   2048x2048x2048    3.00544   0.00000      16.7    7.2%     5.72   12.3%  4.63e-03  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   2048x2048x2048    1.42234   0.00000      35.4   15.3%    12.08   13.0%  4.48e-03  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   2048x2048x2048    2.22413   0.00000      22.6    9.8%     7.72   66.5%  4.48e-03  PASS
+GEMM     V0 naive global-memory               fp32   4096x4096x4096  330.52057   0.00000       0.6    0.3%     0.42    3.6%  0.00e+00  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   4096x4096x4096   45.15430   0.00000       4.5    1.9%     3.04   26.2%  0.00e+00  PASS
+GEMM     V4b +cp.async (128x128x16,8x8)       fp32   4096x4096x4096   33.34349   0.00000       6.0    2.6%     4.12   35.5%  0.00e+00  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   4096x4096x4096   30.71693   0.00000       6.6    2.8%     4.47   38.5%  0.00e+00  PASS
+
+Softmax  V0 naive (3-pass, 1 thread/row)      fp32   65536x128         0.91341   0.97875      73.5   31.7%     0.00    0.0%  1.21e-06  PASS
+Softmax  V1 block/row + smem reduce           fp32   65536x128         0.60211   0.62054     111.5   48.0%     0.00    0.0%  7.09e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   65536x128         0.57651   0.57754     116.4   50.2%     0.00    0.0%  7.06e-07  PASS
+Softmax  V3 +register-resident (1 read)       fp32   65536x128         0.63795   0.65126     105.2   45.3%     0.00    0.0%  7.06e-07  PASS
+Softmax  V0 naive (3-pass, 1 thread/row)      fp32   8192x1024         1.31789   1.22982      50.9   21.9%     0.00    0.0%  2.26e-06  PASS
+Softmax  V1 block/row + smem reduce           fp32   8192x1024         0.29798   0.30294     225.2   97.1%     0.00    0.0%  7.05e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   8192x1024         0.29389   0.30413     228.3   98.4%     0.00    0.0%  7.12e-07  PASS
+Softmax  V3 +register-resident (1 read)       fp32   8192x1024         0.29901   0.30822     224.4   96.7%     0.00    0.0%  7.12e-07  PASS
+Softmax  V0 naive (3-pass, 1 thread/row)      fp32   512x32768        17.75514  17.84013       7.6    3.3%     0.00    0.0%  1.10e-05  PASS
+Softmax  V1 block/row + smem reduce           fp32   512x32768         0.75674   0.74854     177.4   76.5%     0.00    0.0%  7.11e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   512x32768         0.88678   0.85402     151.4   65.2%     0.00    0.0%  7.03e-07  PASS
+Softmax  V0 naive (3-pass, 1 thread/row)      fp32   4096x2048         1.52678   1.48992      44.0   18.9%     0.00    0.0%  2.70e-06  PASS
+Softmax  V1 block/row + smem reduce           fp32   4096x2048         0.29584   0.30003     226.8   97.8%     0.00    0.0%  7.07e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   4096x2048         0.29286   0.30618     229.1   98.8%     0.00    0.0%  7.14e-07  PASS
+Softmax  V3 +register-resident (1 read)       fp32   4096x2048         0.29594   0.30208     226.8   97.7%     0.00    0.0%  7.14e-07  PASS
+
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   1024x64           0.03994   0.03584      13.1    5.7%     0.00    0.0%  1.24e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   1024x64           0.01536   0.01536      34.1   14.7%     0.00    0.0%  1.03e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   1024x128          0.05939   0.06042      17.7    7.6%     0.00    0.0%  1.45e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   1024x128          0.01638   0.01434      64.0   27.6%     0.00    0.0%  1.06e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x64           0.07066   0.06246      59.4   25.6%     0.00    0.0%  1.29e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x64           0.03277   0.01946     128.0   55.2%     0.00    0.0%  1.08e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x128          0.12493   0.11878      67.1   28.9%     0.00    0.0%  1.61e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x128          0.04195   0.01536     200.0   86.2%     0.00    0.0%  1.11e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   32768x64          0.21811   0.21914      76.9   33.2%     0.00    0.0%  1.36e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   32768x64          0.07885   0.04198     212.8   91.7%     0.00    0.0%  1.13e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   32768x128         0.41165   0.41472      81.5   35.1%     0.00    0.0%  1.74e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   32768x128         0.15155   0.05427     221.4   95.4%     0.00    0.0%  1.14e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   65536x64          0.39731   0.43110      84.5   36.4%     0.00    0.0%  1.44e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   65536x64          0.15053   0.07670     222.9   96.1%     0.00    0.0%  1.13e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   65536x128         0.86426   0.87757      77.6   33.5%     0.00    0.0%  1.66e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   65536x128         0.29795   0.30310     225.2   97.1%     0.00    0.0%  1.13e-06  PASS
+
+FlashAttention V0 naive materialized S/P [full]     fp32   512x512x64        0.41984   0.00000       8.7    3.8%     0.16    1.4%  1.03e-01  PASS
+FlashAttention V1 flash tiled 16x64 [full]          fp32   512x512x64        0.31232   0.00000       1.7    0.7%     0.21    1.9%  1.03e-01  PASS
+FlashAttention V2 flash tiled 32x64 [full]          fp32   512x512x64        0.51405   0.00000       1.0    0.4%     0.13    1.1%  4.27e-02  PASS
+FlashAttention V3 flash tiled 64x64 [full]          fp32   512x512x64        1.01888   0.00000       0.5    0.2%     0.07    0.6%  4.27e-02  PASS
+FlashAttention V4 flash tiled 16x128 [full]         fp32   512x512x64        0.53146   0.00000       1.0    0.4%     0.13    1.1%  4.27e-02  PASS
+FlashAttention V0 naive materialized S/P [full]     fp32   1024x1024x64      1.36602   0.00000      10.0    4.3%     0.20    1.7%  1.39e-01  PASS
+FlashAttention V1 flash tiled 16x64 [full]          fp32   1024x1024x64      1.12128   0.00000       0.9    0.4%     0.24    2.1%  1.39e-01  PASS
+FlashAttention V2 flash tiled 32x64 [full]          fp32   1024x1024x64      1.95072   0.00000       0.5    0.2%     0.14    1.2%  1.90e-01  PASS
+FlashAttention V3 flash tiled 64x64 [full]          fp32   1024x1024x64      2.01728   0.00000       0.5    0.2%     0.13    1.1%  1.90e-01  PASS
+FlashAttention V4 flash tiled 16x128 [full]         fp32   1024x1024x64      1.57798   0.00000       0.7    0.3%     0.17    1.5%  1.90e-01  PASS
+FlashAttention V0 naive materialized S/P [full]     fp32   2048x2048x64      5.99142   0.00000       8.8    3.8%     0.18    1.5%  2.06e-01  PASS
+FlashAttention V1 flash tiled 16x64 [full]          fp32   2048x2048x64      3.44269   0.00000       0.6    0.3%     0.31    2.7%  2.06e-01  PASS
+FlashAttention V2 flash tiled 32x64 [full]          fp32   2048x2048x64      6.23104   0.00000       0.3    0.1%     0.17    1.5%  2.34e-01  PASS
+FlashAttention V3 flash tiled 64x64 [full]          fp32   2048x2048x64      9.74541   0.00000       0.2    0.1%     0.11    0.9%  2.34e-01  PASS
+FlashAttention V4 flash tiled 16x128 [full]         fp32   2048x2048x64      6.59149   0.00000       0.3    0.1%     0.16    1.4%  2.34e-01  PASS
+FlashAttention V0 naive materialized S/P [causal]   fp32   1024x1024x64 causal   1.37318   0.00000       9.9    4.3%     0.20    1.7%  1.74e-02  PASS
+FlashAttention V1 flash tiled 16x64 [causal]        fp32   1024x1024x64 causal   0.73318   0.00000       1.4    0.6%     0.37    3.2%  1.74e-02  PASS
+FlashAttention V2 flash tiled 32x64 [causal]        fp32   1024x1024x64 causal   1.24416   0.00000       0.8    0.4%     0.22    1.9%  2.29e-02  PASS
+FlashAttention V3 flash tiled 64x64 [causal]        fp32   1024x1024x64 causal   1.99680   0.00000       0.5    0.2%     0.13    1.2%  2.29e-02  PASS
+FlashAttention V4 flash tiled 16x128 [causal]       fp32   1024x1024x64 causal   1.00045   0.00000       1.0    0.5%     0.27    2.3%  2.29e-02  PASS
+
+================ SUMMARY: 154 PASS / 0 FAIL / 154 total ================
+
+[CSV] 154 records -> results/opbench_results.csv

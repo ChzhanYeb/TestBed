@@ -1,0 +1,18 @@
+{
+  "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "compute_capability": "8.9",
+  "sm_count": 24,
+  "sm_clock_mhz": 1890,
+  "mem_clock_mhz": 8001,
+  "mem_bus_width": 128,
+  "l2_mb": 32.0,
+  "smem_per_sm_kb": 100,
+  "regs_per_sm": 65536,
+  "max_threads_per_sm": 1536,
+  "peak_bw_gbps": 256.03,
+  "achievable_bw_gbps": 232.00,
+  "peak_fp32_tflops": 11.612,
+  "peak_tf32_tflops": 46.449,
+  "peak_fp16_tflops": 92.897,
+  "cuda_runtime": 12040
+}

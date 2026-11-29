@@ -1,0 +1,71 @@
+==PROF== Connected to process 3564 (/home/chzhanyeb/AiInfra/CUDA/oplib/build/opbench)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+==============================================================================
+ Device            : NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 24 SMs)
+ Clock             : SM 1890 MHz | Mem 8001 MHz x 128-bit
+ L2 / Smem / Regs  : 32.0 MB | 100 KB/SM | 65536 regs/SM
+ Theoretical peak  : 256.0 GB/s | FP32 11.61 | TF32 46.45 | FP16 92.90 TFLOP/s
+==============================================================================
+ Config: warmup=3  iters=15  suites=reduce,gemm,softmax,online_softmax,flash_attention
+OP       VERSION                              DTYPE  SHAPE            TIME(ms)  nofl(ms) BW GB/s   %BWacv TFLOP/s %FLOPpk maxRelErr  PASS
+----------------------------------------------------------------------------------------------------------------------------------------------------
+Reduce   V0 naive interleaved 2-pass          fp32   4096              1.39981   1.55443       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   4096              1.49606   1.64454       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   4096              1.44384   1.46842       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   4096              1.48275   1.44282       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   4096              1.49811   1.44077       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   4096              0.75674   0.79357       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   4096              0.73725   0.75264       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   4096              1.51142   1.32096       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   4093              1.45101   1.39264       0.0    0.0%     0.00    0.0%  0.00e+00  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   1048576           1.47558   1.57389       2.8    1.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   1048576           1.51962   1.39674       2.8    1.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   1048576           1.49709   1.47968       2.8    1.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   1048576           1.42541   1.38547       2.9    1.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 float4 vectorized grid-stride     fp32   1048576           1.43053   1.44691       2.9    1.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   1048576           0.76390   0.80794       5.5    2.4%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   1048576           0.81306   0.76902       5.2    2.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   1048576           1.51142   1.42541       1.4    0.6%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   1048573           1.45715   1.46330       2.9    1.2%     0.00    0.0%  0.00e+00  PASS
+Reduce   V0 naive interleaved 2-pass          fp32   16777216          3.37920   3.05562      19.9    8.6%     0.00    0.0%  0.00e+00  PASS
+Reduce   V1 sequential-addr 8elem/thr         fp32   16777216          1.45101   1.37318      46.2   19.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V2 warp-shuffle grid-stride          fp32   16777216          1.35782   1.47258      49.4   21.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   16777216          1.42131   1.29126      47.2   20.4%     0.00    0.0%  0.00e+00  FAIL
+Reduce   V4 float4 vectorized grid-stride     fp32   16777216          1.47354   1.42029      45.5   19.6%     0.00    0.0%  0.00e+00  PASS
+Reduce   V5 float4 + atomic single-kernel     fp32   16777216          1.03834   0.89088      64.6   27.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V6 last-block fused reduce           fp32   16777216          1.02298   0.95334      65.6   28.3%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 fp16 8-half vectorized            fp16   16777216          1.45923   1.35987      23.0    9.9%     0.00    0.0%  0.00e+00  PASS
+Reduce   V4 tail-safe (N not %4)              fp32   16777213          1.50835   1.48070      44.5   19.2%     0.00    0.0%  0.00e+00  PASS
+
+GEMM     V0 naive global-memory               fp32   1024x1024x1024    4.96435   0.00000       2.5    1.1%     0.43    3.7%  1.79e-06  PASS
+GEMM     V1 smem-tiling 32x32x32              fp32   1024x1024x1024    1.49402   0.00000       8.4    3.6%     1.44   12.4%  1.79e-06  PASS
+GEMM     V2 reg-tiling 64x64x16 (4x4)         fp32   1024x1024x1024    1.15610   0.00000      10.9    4.7%     1.86   16.0%  1.79e-06  PASS
+GEMM     V4 +cp.async double-buffer (64x64x16) fp32   1024x1024x1024    1.03936   0.00000      12.1    5.2%     2.07   17.8%  1.79e-06  PASS
+GEMM     V5 TF32 wmma 64x64x32 (2x1)          tf32   1024x1024x1024    1.10899   0.00000      11.3    4.9%     1.94    4.2%  7.38e-03  PASS
+GEMM     V6 TF32 wmma 64x64x32 (4x1)          tf32   1024x1024x1024    1.08032   0.00000      11.6    5.0%     1.99    4.3%  7.38e-03  PASS
+GEMM     V7 FP16 wmma 64x64x64 (2x1)          fp16   1024x1024x1024    0.78848   0.00000      16.0    6.9%     2.72    2.9%  7.38e-03  PASS
+GEMM     cuBLAS SGEMM (baseline)              fp32   1024x1024x1024    1.00045   0.00000      12.6    5.4%     2.15   18.5%  7.38e-03  PASS
+
+Softmax  V0 naive (3-pass; 1 thread/row)      fp32   8192x1024         1.76522   0.00000      38.0   16.4%     0.00    0.0%  2.26e-06  PASS
+Softmax  V1 block/row + smem reduce           fp32   8192x1024         1.07930   0.00000      62.2   26.8%     0.00    0.0%  7.05e-07  PASS
+Softmax  V2 +float4 vectorized                fp32   8192x1024         1.04448   0.00000      64.3   27.7%     0.00    0.0%  7.12e-07  PASS
+Softmax  V3 +register-resident (1 read)       fp32   8192x1024         0.99226   0.00000      67.6   29.2%     0.00    0.0%  7.12e-07  PASS
+
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x64           0.81510   0.00000       5.1    2.2%     0.00    0.0%  1.29e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x64           0.86118   0.00000       4.9    2.1%     0.00    0.0%  1.08e-06  PASS
+OnlineSoftmax V0 naive online (1 thread/row)       fp32   8192x128          0.85606   0.00000       9.8    4.2%     0.00    0.0%  1.61e-06  PASS
+OnlineSoftmax V4 warp/row online + reg cache       fp32   8192x128          0.75264   0.00000      11.1    4.8%     0.00    0.0%  1.11e-06  PASS
+
+FlashAttention V0 naive materialized S/P [full]     fp32   512x512x64        2.18733   0.00000       1.7    0.7%     0.03    0.3%  1.03e-01  PASS
+FlashAttention V1 flash tiled 16x64 [full]          fp32   512x512x64        0.92672   0.00000       0.6    0.2%     0.07    0.6%  1.03e-01  PASS
+FlashAttention V2 flash tiled 32x64 [full]          fp32   512x512x64        1.13254   0.00000       0.5    0.2%     0.06    0.5%  4.27e-02  PASS
+FlashAttention V3 flash tiled 64x64 [full]          fp32   512x512x64        1.73261   0.00000       0.3    0.1%     0.04    0.3%  4.27e-02  PASS
+FlashAttention V4 flash tiled 16x128 [full]         fp32   512x512x64        1.15302   0.00000       0.5    0.2%     0.06    0.5%  4.27e-02  PASS
+
+================ SUMMARY: 47 PASS / 1 FAIL / 48 total ================
+ FAILED CASES:
+   - Reduce | V3 shuffle + load-unroll(4) ILP | fp32 | 16777216
+
+[CSV] 48 records -> results/opbench_results.csv
+==PROF== Disconnected from process 3564
+==ERROR== The application returned an error code (1).

@@ -1,0 +1,77 @@
+==============================================================================
+ Device            : NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 24 SMs)
+ Clock             : SM 1890 MHz | Mem 8001 MHz x 128-bit
+ L2 / Smem / Regs  : 32.0 MB | 100 KB/SM | 65536 regs/SM
+ Theoretical peak  : 256.0 GB/s | FP32 11.61 | TF32 46.45 | FP16 92.90 TFLOP/s
+==============================================================================
+ Config: warmup=3  iters=15  suites=reduce
+OP       VERSION                              DTYPE  SHAPE            TIME(ms)  nofl(ms) BW GB/s   %BWacv TFLOP/s %FLOPpk maxRelErr  PASS
+----------------------------------------------------------------------------------------------------------------------------------------------------
+
+    [DEBUG] V0 naive interleaved 2-pass N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V0 naive interleaved 2-pass N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V0 naive interleaved 2-pass            check=0 cuda_err=no error
+Reduce   V0 naive interleaved 2-pass          fp32   4096              0.02662   0.01638       0.6    0.3%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V1 sequential-addr 8elem/thr N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V1 sequential-addr 8elem/thr N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V1 sequential-addr 8elem/thr           check=0 cuda_err=no error
+Reduce   V1 sequential-addr 8elem/thr         fp32   4096              0.03072   0.02666       0.5    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V2 warp-shuffle grid-stride N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V2 warp-shuffle grid-stride N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V2 warp-shuffle grid-stride            check=0 cuda_err=no error
+Reduce   V2 warp-shuffle grid-stride          fp32   4096              0.03277   0.02237       0.5    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V3 shuffle + load-unroll(4) ILP N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V3 shuffle + load-unroll(4) ILP N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V3 shuffle + load-unroll(4) ILP        check=0 cuda_err=no error
+Reduce   V3 shuffle + load-unroll(4) ILP      fp32   4096              0.02970   0.02365       0.6    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V4 float4 vectorized grid-stride N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V4 float4 vectorized grid-stride N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V4 float4 vectorized grid-stride       check=0 cuda_err=no error
+Reduce   V4 float4 vectorized grid-stride     fp32   4096              0.02973   0.02970       0.6    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V5 float4 + atomic single-kernel N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V5 float4 + atomic single-kernel N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V5 float4 + atomic single-kernel       check=0 cuda_err=no error
+Reduce   V5 float4 + atomic single-kernel     fp32   4096              0.02970   0.01734       0.6    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V6 last-block fused reduce N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V6 last-block fused reduce N=4096  got=0 ref=-46.0720882 abs=46.07 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V6 last-block fused reduce             check=0 cuda_err=no error
+Reduce   V6 last-block fused reduce           fp32   4096              0.02966   0.02662       0.6    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V4 fp16 8-half vectorized N=4096  got=0 ref=-46.084396 abs=46.08 rel=1.000e+00 (rel_tol=2.0e-03)
+
+    [DEBUG] V4 fp16 8-half vectorized N=4096  got=0 ref=-46.084396 abs=46.08 rel=1.000e+00 (rel_tol=2.0e-03)
+    [DBG] V4 fp16 8-half vectorized              check=0 cuda_err=no error
+Reduce   V4 fp16 8-half vectorized            fp16   4096              0.03066   0.02765       0.3    0.1%     0.00    0.0%  0.00e+00  FAIL
+
+    [DEBUG] V4 tail-safe (N not %4) N=4093  got=0 ref=-45.4125336 abs=45.41 rel=1.000e+00 (rel_tol=1.0e-05)
+
+    [DEBUG] V4 tail-safe (N not %4) N=4093  got=0 ref=-45.4125336 abs=45.41 rel=1.000e+00 (rel_tol=1.0e-05)
+    [DBG] V4 tail-safe (N not %4)                check=0 cuda_err=no error
+Reduce   V4 tail-safe (N not %4)              fp32   4093              0.03072   0.03072       0.5    0.2%     0.00    0.0%  0.00e+00  FAIL
+
+================ SUMMARY: 0 PASS / 9 FAIL / 9 total ================
+ FAILED CASES:
+   - Reduce | V0 naive interleaved 2-pass | fp32 | 4096
+   - Reduce | V1 sequential-addr 8elem/thr | fp32 | 4096
+   - Reduce | V2 warp-shuffle grid-stride | fp32 | 4096
+   - Reduce | V3 shuffle + load-unroll(4) ILP | fp32 | 4096
+   - Reduce | V4 float4 vectorized grid-stride | fp32 | 4096
+   - Reduce | V5 float4 + atomic single-kernel | fp32 | 4096
+   - Reduce | V6 last-block fused reduce | fp32 | 4096
+   - Reduce | V4 fp16 8-half vectorized | fp16 | 4096
+   - Reduce | V4 tail-safe (N not %4) | fp32 | 4093
+
+[CSV] 9 records -> results/opbench_results.csv
