@@ -1,0 +1,24 @@
+# 多环境配置
+dev:  # 开发环境
+  base_url: "https://dev-api.test.com"
+  db:
+    host: "127.0.0.1"
+    port: 3306
+    user: "dev_user"
+    password: "dev_pwd"
+
+test:  # 测试环境（默认）
+  base_url: "https://test-api.test.com"
+  db:
+    host: "192.168.1.100"
+    port: 3306
+    user: "test_user"
+    password: "test_pwd"
+
+prod:  # 生产环境（谨慎使用）
+  base_url: "https://api.test.com"
+  db:
+    host: "10.0.0.1"
+    port: 3306  
+    user: "prod_user"
+    password: "prod_pwd"
