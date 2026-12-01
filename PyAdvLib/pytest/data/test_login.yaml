@@ -1,0 +1,17 @@
+login_success:
+  username : "admin"
+  password : "123456"
+  expected_code : 200
+  expected_msg : "登录成功"
+
+login_wrong_pwd:
+  username: "admin"
+  password: "654321"
+  expected_code: 401
+  expected_msg: "用户名或密码错误"
+
+login_empty_user:  # 场景3：空用户名
+  username: ""
+  password: "123456"
+  expected_code: 400
+  expected_msg: "用户名不能为空"
