@@ -1,2 +1,18 @@
 .venv/
 .env
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+CUDA/oplib/
+
+# CUDA / C++ 常见编译产物
+*.o
+*.obj
+*.so
+*.a
+*.lib
+*.exe
+*.out
+*.dSYM/
+
